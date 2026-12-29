@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Journal — Practice Trading Journal</title>
+<style>
+:root{--bg:#0b0e13;--panel:#121720;--panel2:#171e29;--line:#252e3b;--muted:#8793a5;--text:#edf2f8;--green:#39d69a;--red:#ff687b;--blue:#79a9ff;--yellow:#f2c66d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}.sidebar{width:225px;background:#0e131b;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:750;letter-spacing:-.5px;padding:0 8px}.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#5ce0ac,#5e91ff);display:grid;place-items:center;color:#07110f;font-weight:900}
+.navlabel{color:#687487;text-transform:uppercase;font-size:10px;font-weight:750;letter-spacing:1.3px;padding:0 10px;margin-bottom:7px}.nav{display:flex;flex-direction:column;gap:5px}.nav a{color:#9ba7b8;text-decoration:none;padding:10px;border-radius:8px;display:flex;gap:11px;align-items:center}.nav a.active,.nav a:hover{background:#1a2431;color:#fff}.nav .ico{width:18px;text-align:center;color:#92a2b8}
+.sidebar-note{margin-top:auto;border:1px solid var(--line);background:#121a24;padding:12px;border-radius:10px;color:var(--muted);font-size:11px}
+main{flex:1;min-width:0;padding:30px clamp(18px,4vw,52px) 50px;max-width:1600px;margin:0 auto;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);font-weight:700}.title{font-size:27px;letter-spacing:-1px;margin:3px 0 0}.top-actions{display:flex;gap:9px;align-items:center}
+.btn{border:1px solid var(--line);background:#171f2b;color:var(--text);padding:9px 13px;border-radius:8px;font-weight:650}.btn:hover{border-color:#53647b}.btn.primary{background:#b8f5dc;color:#092016;border-color:#b8f5dc}.btn.danger{color:var(--red)}
+.notice{background:#171f2a;border:1px solid #2c394a;border-radius:9px;padding:10px 13px;color:#aab7c8;font-size:12px;margin-bottom:22px}.notice strong{color:#dfe8f2}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px 18px;min-width:0}.metric-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}.metric-icon{color:#8495aa;font-size:15px}.metric{font-size:27px;font-weight:750;letter-spacing:-.8px;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{color:var(--muted);font-size:11px;margin-top:3px}.positive{color:var(--green)!important}.negative{color:var(--red)!important}
+.middle{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel h2{font-size:14px;margin:0;font-weight:700}.muted{color:var(--muted)}.chart-wrap{height:180px;position:relative}.chart-wrap canvas{width:100%;height:100%}
+.breakdown{display:flex;flex-direction:column;gap:17px}.bar-label{display:flex;justify-content:space-between;color:#aab5c4;font-size:12px;margin-bottom:7px}.bar{height:7px;background:#252e3a;border-radius:99px;overflow:hidden}.bar span{height:100%;display:block;border-radius:99px}.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}.mini-stat strong{display:block;font-size:17px}.mini-stat span{font-size:10px;color:var(--muted)}
+.table-panel{padding:0;overflow:hidden}.table-head{padding:17px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.table-tools{display:flex;gap:8px;align-items:center}.search{width:170px;background:#0d131b;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th{text-align:left;color:#7f8b9c;font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;padding:12px 18px;background:#10161f}td{padding:13px 18px;border-top:1px solid #202a36;color:#dce3ec;font-size:12px}tbody tr:hover{background:#151d28}.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#1c2a29;color:var(--green)}.pill.loss{background:#302126;color:var(--red)}.pill.be{background:#282b32;color:#b9c3d0}.empty{text-align:center;padding:40px 15px;color:var(--muted)}.empty strong{display:block;color:#d9e2ee;margin-bottom:5px}.row-actions{color:#8391a4;background:none;border:0;font-size:17px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#030609c9;z-index:10;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{width:min(620px,100%);max-height:92vh;overflow:auto;background:#121923;border:1px solid #344052;border-radius:14px;padding:22px;box-shadow:0 25px 90px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{font-size:18px;margin:0}.close{background:none;border:0;color:#9aa8ba;font-size:22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#aab6c6;font-weight:650}.field input,.field select,.field textarea{width:100%;background:#0b1119;border:1px solid #303b4a;border-radius:7px;padding:10px;color:#edf2f8;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#79a9ff}.field textarea{min-height:75px;resize:vertical}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:19px}.foot{color:#667487;font-size:10px;text-align:center;margin-top:15px}
+@media(max-width:900px){.sidebar{width:68px;padding:20px 9px}.brand span,.navlabel,.nav a .navtext,.sidebar-note{display:none}.brand{padding:0 9px}.nav a{justify-content:center}.cards{grid-template-columns:repeat(2,1fr)}.middle{grid-template-columns:1fr}}
+@media(max-width:560px){.sidebar{display:none}main{padding:20px 13px 35px}.title{font-size:22px}.topbar{align-items:flex-start}.top-actions .btn:first-child{display:none}.cards{gap:8px}.card{padding:13px}.metric{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.table-head{align-items:flex-start;flex-direction:column}.search{width:130px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">E</div><span>edge journal</span></div>
+ <div><div class="navlabel">Workspace</div><nav class="nav">
+ <a class="active" href="#overview"><span class="ico">▦</span><span class="navtext">Overview</span></a>
+ <a href="#trades"><span class="ico">↗</span><span class="navtext">Trade log</span></a>
+ <a href="#performance"><span class="ico">▥</span><span class="navtext">Performance</span></a>
+ </nav></div>
+ <div class="sidebar-note">A clean space to record practice trades, review outcomes and learn from your data.</div>
+</aside>
+<main>
+ <div class="topbar" id="overview"><div><div class="eyebrow">Your workspace / Overview</div><h1 class="title">Performance overview</h1></div><div class="top-actions"><button class="btn" id="exportBtn">↓ Export CSV</button><button class="btn primary" id="addBtn">＋ Log practice trade</button></div></div>
+ <div class="notice"><strong>Practice journal:</strong> This version is designed for simulated / paper-trading records. Entries are saved in this browser on this device; there is no broker connection.</div>
+ <section class="cards">
+  <div class="card"><div class="metric-head">Net P&L <span class="metric-icon">◈</span></div><div class="metric" id="netPnl">£0.00</div><div class="sub">Total recorded profit / loss</div></div>
+  <div class="card"><div class="metric-head">Win rate <span class="metric-icon">％</span></div><div class="metric" id="winRate">0.0%</div><div class="sub" id="winSub">0 wins · 0 losses</div></div>
+  <div class="card"><div class="metric-head">Total trades <span class="metric-icon">⌁</span></div><div class="metric" id="totalTrades">0</div><div class="sub">All logged practice trades</div></div>
+  <div class="card"><div class="metric-head">Gross profit / loss <span class="metric-icon">⇅</span></div><div class="metric" id="grossPnl">£0.00</div><div class="sub" id="grossSub">£0.00 profit · £0.00 loss</div></div>
+ </section>
+ <section class="middle" id="performance">
+  <div class="panel"><div class="panel-head"><h2>Net P&L over time</h2><span class="muted" style="font-size:11px">Cumulative</span></div><div class="chart-wrap"><canvas id="pnlChart"></canvas></div></div>
+  <div class="panel"><div class="panel-head"><h2>Trade outcomes</h2><span class="muted" style="font-size:11px">All logged trades</span></div><div class="breakdown">
+   <div><div class="bar-label"><span>Wins</span><strong id="winsCount">0</strong></div><div class="bar"><span id="winsBar" style="width:0%;background:var(--green)"></span></div></div>
+   <div><div class="bar-label"><span>Losses</span><strong id="lossesCount">0</strong></div><div class="bar"><span id="lossesBar" style="width:0%;background:var(--red)"></span></div></div>
+   <div><div class="bar-label"><span>Breakeven</span><strong id="beCount">0</strong></div><div class="bar"><span id="beBar" style="width:0%;background:#8c9aab"></span></div></div>
+  </div><div class="stats-row"><div class="mini-stat"><strong id="avgWin">£0</strong><span>Average win</span></div><div class="mini-stat"><strong id="avgLoss">£0</strong><span>Average loss</span></div><div class="mini-stat"><strong id="bestTrade">£0</strong><span>Best trade</span></div></div></div>
+ </section>
+ <section class="panel table-panel" id="trades">
+  <div class="table-head"><div><h2>Trade history</h2><div class="muted" style="font-size:11px;margin-top:3px">Your manually entered practice trades</div></div><div class="table-tools"><input class="search" id="search" placeholder="Search symbol or notes…"><button class="btn" id="clearFilters">Clear</button></div></div>
+  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Symbol</th><th>Side</th><th>Setup</th><th>Result</th><th>Net P&L</th><th></th></tr></thead><tbody id="tradeRows"></tbody></table><div class="empty" id="emptyState"><strong>No trades logged yet</strong>Add your first practice trade to start building your journal.</div></div>
+ </section>
+ <div class="foot">Your journal data stays in this browser. Export a CSV backup regularly if you want to keep a separate copy.</div>
+</main>
+</div>
+<div class="modal-backdrop" id="modal">
+ <div class="modal"><div class="modal-head"><h2>Log a practice trade</h2><button class="close" id="closeModal" aria-label="Close">×</button></div>
+ <form id="tradeForm"><div class="form-grid">
+  <div class="field"><label for="date">Trade date *</label><input id="date" type="date" required></div>
+  <div class="field"><label for="symbol">Symbol / market *</label><input id="symbol" placeholder="e.g. MNQ, ES" required maxlength="20"></div>
+  <div class="field"><label for="side">Side</label><select id="side"><option>Long</option><option>Short</option></select></div>
+  <div class="field"><label for="pnl">Net P&L (£) *</label><input id="pnl" type="number" step="0.01" placeholder="e.g. 125.50 or -60" required></div>
+  <div class="field"><label for="setup">Setup / strategy</label><input id="setup" placeholder="e.g. FVG, breakout" maxlength="50"></div>
+  <div class="field"><label for="result">Outcome</label><select id="result"><option value="auto">Calculate from P&L</option><option value="Win">Win</option><option value="Loss">Loss</option><option value="Breakeven">Breakeven</option></select></div>
+  <div class="field full"><label for="notes">Notes / lesson learned</label><textarea id="notes" placeholder="What did you observe? What would you review next time?"></textarea></div>
+ </div><div class="form-actions"><button type="button" class="btn" id="cancelBtn">Cancel</button><button type="submit" class="btn primary">Save practice trade</button></div></form>
+ </div>
+</div>
+<script>
+const KEY='edgeJournalPracticeTradesV1';
+let trades=[];
+try{trades=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(trades))trades=[]}catch(e){trades=[]}
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?'−':'')+'£'+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){localStorage.setItem(KEY,JSON.stringify(trades));render()}
+function outcome(t){return t.result==='auto'||!t.result?(t.pnl>0?'Win':t.pnl<0?'Loss':'Breakeven'):t.result}
+function render(){
+ const wins=trades.filter(t=>outcome(t)==='Win'),losses=trades.filter(t=>outcome(t)==='Loss'),bes=trades.filter(t=>outcome(t)==='Breakeven');
+ const net=trades.reduce((s,t)=>s+Number(t.pnl||0),0),gp=trades.reduce((s,t)=>s+Math.max(0,Number(t.pnl||0)),0),gl=trades.reduce((s,t)=>s+Math.min(0,Number(t.pnl||0)),0);
+ const decided=wins.length+losses.length;
+ $('netPnl').textContent=money(net);$('netPnl').className='metric '+(net>0?'positive':net<0?'negative':'');
+ $('winRate').textContent=(decided?wins.length/decided*100:0).toFixed(1)+'%';$('winSub').textContent=`${wins.length} wins · ${losses.length} losses`;
+ $('totalTrades').textContent=trades.length;$('grossPnl').textContent=money(net);$('grossPnl').className='metric '+(net>0?'positive':net<0?'negative':'');
+ $('grossSub').textContent=`${money(gp)} profit · ${money(gl)} loss`;
+ $('winsCount').textContent=wins.length;$('lossesCount').textContent=losses.length;$('beCount').textContent=bes.length;
+ const total=trades.length||1;$('winsBar').style.width=(wins.length/total*100)+'%';$('lossesBar').style.width=(losses.length/total*100)+'%';$('beBar').style.width=(bes.length/total*100)+'%';
+ $('avgWin').textContent=money(wins.length?wins.reduce((s,t)=>s+Number(t.pnl),0)/wins.length:0);$('avgLoss').textContent=money(losses.length?losses.reduce((s,t)=>s+Number(t.pnl),0)/losses.length:0);
+ $('bestTrade').textContent=money(trades.length?Math.max(...trades.map(t=>Number(t.pnl))):0);
+ const q=$('search').value.toLowerCase();const sorted=[...trades].sort((a,b)=>b.date.localeCompare(a.date));
+ const shown=sorted.filter(t=>(t.symbol+' '+(t.setup||'')+' '+(t.notes||'')).toLowerCase().includes(q));
+ $('tradeRows').innerHTML=shown.map(t=>{const o=outcome(t),cl=o==='Win'?'':o==='Loss'?'loss':'be';return `<tr><td>${escapeHtml(t.date)}</td><td><strong>${escapeHtml(t.symbol)}</strong></td><td>${escapeHtml(t.side)}</td><td>${escapeHtml(t.setup||'—')}</td><td><span class="pill ${cl}">${o}</span></td><td class="${Number(t.pnl)>0?'positive':Number(t.pnl)<0?'negative':''}">${money(Number(t.pnl))}</td><td><button class="row-actions" data-delete="${t.id}" title="Delete trade">⋯</button></td></tr>`}).join('');
+ $('emptyState').style.display=shown.length?'none':'block';
+ drawChart();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawChart(){
+ const c=$('pnlChart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const sorted=[...trades].sort((a,b)=>a.date.localeCompare(b.date));let run=0;const vals=[0,...sorted.map(t=>(run+=Number(t.pnl)))];
+ const min=Math.min(0,...vals),max=Math.max(0,...vals),range=max-min||1,pad=15;
+ ctx.strokeStyle='#293341';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h-pad-(0-min)/range*(h-2*pad));ctx.lineTo(w,h-pad-(0-min)/range*(h-2*pad));ctx.stroke();ctx.setLineDash([]);
+ if(sorted.length===0){ctx.fillStyle='#758397';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('Your cumulative P&L will appear here',w/2,h/2);return}
+ const pts=vals.map((v,i)=>({x:pad+(w-2*pad)*(i/(vals.length-1||1)),y:h-pad-(v-min)/range*(h-2*pad)}));
+ ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#79a9ff';ctx.lineWidth=2.5;ctx.stroke();
+ ctx.lineTo(pts[pts.length-1].x,h-pad);ctx.lineTo(pts[0].x,h-pad);ctx.closePath();ctx.fillStyle='rgba(121,169,255,.10)';ctx.fill();
+ pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle='#a9c6ff';ctx.fill()});
+}
+function openModal(){$('modal').classList.add('show');$('date').value=new Date().toISOString().slice(0,10);$('symbol').focus()}
+function closeModal(){$('modal').classList.remove('show')}
+$('addBtn').onclick=openModal;$('closeModal').onclick=closeModal;$('cancelBtn').onclick=closeModal;$('search').oninput=render;$('clearFilters').onclick=()=>{$('search').value='';render()};
+$('tradeForm').onsubmit=e=>{e.preventDefault();const pnl=Number($('pnl').value);const t={id:Date.now().toString(),date:$('date').value,symbol:$('symbol').value.trim().toUpperCase(),side:$('side').value,pnl,setup:$('setup').value.trim(),result:$('result').value,notes:$('notes').value.trim()};trades.push(t);save();e.target.reset();closeModal()};
+$('tradeRows').onclick=e=>{const b=e.target.closest('[data-delete]');if(b&&confirm('Delete this practice trade?')){trades=trades.filter(t=>t.id!==b.dataset.delete);save()}};
+$('exportBtn').onclick=()=>{const cols=['date','symbol','side','setup','result','pnl','notes'];const rows=[cols.join(','),...trades.map(t=>cols.map(k=>'"'+String(k==='result'?outcome(t):t[k]??'').replace(/"/g,'""')+'"').join(','))];const blob=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='edge-journal-practice-trades.csv';a.click();URL.revokeObjectURL(a.href)};
+window.addEventListener('resize',drawChart);render();
+</script>
+</body>
+</html>
